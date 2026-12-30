@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Environment & secrets
+.env
+.env.*
+*.local
+*.pem
+*.key
+
+# Editor & OS temporary files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# Private local media & backups
+*backup*.json
+*.mp3
+*.wav
+*.m4a
+*.ogg

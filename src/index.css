@@ -1,0 +1,97 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #fceef1;
+    color: #641c36;
+    font-family: 'Lora', Georgia, serif;
+  }
+
+  body {
+    overflow-x: hidden;
+    background: linear-gradient(180deg, #fff7f8 0%, #fceef1 45%, #f8dde3 100%);
+  }
+}
+
+/* Soft blush-pink romantic background */
+.paper-texture {
+  background:
+    radial-gradient(circle at 12% 18%, rgba(217, 137, 160, 0.16) 0%, transparent 40%),
+    radial-gradient(circle at 88% 25%, rgba(248, 221, 227, 0.55) 0%, transparent 42%),
+    radial-gradient(circle at 50% 75%, rgba(217, 137, 160, 0.14) 0%, transparent 48%),
+    linear-gradient(180deg, #fff7f8 0%, #fceef1 45%, #f8dde3 100%);
+}
+
+.paper-card {
+  background-color: #ffffff;
+  background-image: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(252, 238, 241, 0.72) 100%);
+  border: 1px solid rgba(217, 137, 160, 0.35);
+  box-shadow: 0 12px 32px -10px rgba(100, 28, 54, 0.14), 0 3px 10px rgba(217, 137, 160, 0.12);
+}
+
+/* Delicate film grain overlay */
+.film-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.film-grain-intro {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Pink decorative washi tape */
+.washi-tape {
+  position: relative;
+  background: linear-gradient(90deg, rgba(217, 137, 160, 0.5), rgba(248, 221, 227, 0.72));
+  box-shadow: 0 2px 5px rgba(100, 28, 54, 0.1);
+  backdrop-filter: blur(2px);
+}
+
+.washi-tape-sage {
+  background: linear-gradient(90deg, rgba(216, 189, 134, 0.42), rgba(252, 238, 241, 0.78));
+}
+
+.washi-tape-gold {
+  background: linear-gradient(90deg, rgba(217, 137, 160, 0.48), rgba(255, 247, 248, 0.8));
+}
+
+/* Crisp white Polaroid frame with soft pink shadow */
+.polaroid-frame {
+  background: #ffffff;
+  padding: 12px 12px 36px 12px;
+  border: 1px solid rgba(217, 137, 160, 0.28);
+  box-shadow: 0 14px 30px -8px rgba(100, 28, 54, 0.16), 0 4px 12px -2px rgba(217, 137, 160, 0.18);
+}
+
+/* Dusty-pink wax seal */
+.wax-seal {
+  background: radial-gradient(circle at 35% 30%, #e69eb3 0%, #c96885 55%, #8d2f4e 100%);
+  box-shadow: 0 6px 18px rgba(100, 28, 54, 0.35), inset 0 2px 4px rgba(255, 240, 245, 0.42), inset 0 -3px 6px rgba(100, 28, 54, 0.3);
+}
+
+/* Custom pink scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #fceef1;
+}
+::-webkit-scrollbar-thumb {
+  background: #d989a0;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b86680;
+}
