@@ -5,10 +5,13 @@ import { PhotoItem } from '../types';
 import { FloatingHearts } from './FloatingHearts';
 import { usePhotoUrl } from '../hooks/usePhotoUrl';
 
-type Stage = 'countdown' | 'reveal';
+type Stage = 'ready' | 'countdown' | 'reveal';
 
 interface SurpriseOpeningProps {
   introPhotos: PhotoItem[];
+  hasSong: boolean;
+  onUploadSong: (file: File) => Promise<void>;
+  onStartMusic: () => void;
   onUploadIntroPhotos: (files: FileList) => Promise<void>;
   onDeleteIntroPhoto: (id: string) => void;
   onReorderIntroPhoto: (id: string, direction: -1 | 1) => void;
@@ -111,16 +114,20 @@ const SPARKLES = Array.from({ length: 34 }, (_, i) => ({
 
 export const SurpriseOpening: React.FC<SurpriseOpeningProps> = ({
   introPhotos,
+  hasSong,
+  onUploadSong,
+  onStartMusic,
   onUploadIntroPhotos,
   onDeleteIntroPhoto,
   onReorderIntroPhoto,
   onOpen,
 }) => {
-  const [stage, setStage] = useState<Stage>('countdown');
+  const [stage, setStage] = useState<Stage>('ready');
   const [count, setCount] = useState(10);
   const [showPhotoDrawer, setShowPhotoDrawer] = useState(false);
   const [bgIndex, setBgIndex] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
+  const songFileRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<number | null>(null);
   const revealTimerRef = useRef<number | null>(null);
 
@@ -283,7 +290,28 @@ export const SurpriseOpening: React.FC<SurpriseOpeningProps> = ({
               className="mt-3 flex w-full items-center justify-center gap-2 rounded-sm border border-dashed border-gold/50 py-2.5 text-xs text-gold transition hover:bg-gold/10"
             >
               <Upload className="h-3.5 w-3.5" />
-              <span>Upload Photos</span>
+              <span>Upload Intro Photos</span>
+            </button>
+            <input
+              ref={songFileRef}
+              type="file"
+              accept="audio/*"
+              className="hidden"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (f) {
+                  onUploadSong(f);
+                  e.target.value = '';
+                }
+              }}
+            />
+            <button
+              type="button"
+              onClick={() => songFileRef.current?.click()}
+              className="mt-2 flex w-full items-center justify-center gap-2 rounded-sm border border-gold/35 py-2 text-xs text-cream/85 transition hover:bg-gold/10"
+            >
+              <Upload className="h-3 w-3" />
+              <span>{hasSong ? 'Change Background Song' : 'Choose Background Song'}</span>
             </button>
             {introPhotos.length > 0 && (
               <div className="mt-3 flex flex-wrap gap-2 max-h-48 overflow-y-auto">
@@ -360,7 +388,38 @@ export const SurpriseOpening: React.FC<SurpriseOpeningProps> = ({
 
       {/* Perfectly Centered Countdown / Reveal */}
       <AnimatePresence mode="wait">
-        {stage === 'countdown' ? (
+        {stage === 'ready' ? (
+          <motion.div
+            key="stage-ready"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.55 }}
+            className="relative z-10 flex flex-col items-center justify-center px-6 text-center"
+          >
+            <p className="text-xs uppercase tracking-[0.38em] text-rose">
+              Memory Lane · Oct – Dec 2026
+            </p>
+            <h1 className="mt-4 font-serif text-4xl sm:text-6xl font-semibold text-burgundy">
+              Forever, in Little Moments
+            </h1>
+            <p className="mt-4 font-hand text-2xl sm:text-3xl text-burgundy/80">
+              Press start to begin the music and countdown.
+            </p>
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.04, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => {
+                onStartMusic();
+                setStage('countdown');
+              }}
+              className="mt-9 inline-flex items-center gap-2 rounded-full bg-rose px-9 py-4 text-xs sm:text-sm font-medium uppercase tracking-[0.24em] text-white shadow-[0_10px_30px_rgba(217,137,160,0.45)] transition hover:bg-burgundy"
+            >
+              <span>START OUR STORY ❤️</span>
+            </motion.button>
+          </motion.div>
+        ) : stage === 'countdown' ? (
           <motion.div
             key="stage-countdown"
             initial={{ opacity: 0 }}
@@ -374,7 +433,7 @@ export const SurpriseOpening: React.FC<SurpriseOpeningProps> = ({
             </p>
 
             {/* Giant Countdown Ring */}
-            <div className="relative mt-8 flex h-64 w-64 sm:h-72 sm:w-72 items-center justify-center rounded-full bg-white/55 shadow-[0_18px_50px_rgba(217,137,160,0.32)] backdrop-blur-sm">
+            <div className="relative mt-8 flex h-72 w-72 sm:h-80 sm:w-80 md:h-[340px] md:w-[340px] items-center justify-center rounded-full bg-white/55 shadow-[0_22px_60px_rgba(217,137,160,0.36)] backdrop-blur-sm">
               <svg className="h-full w-full -rotate-90" viewBox="0 0 280 280" aria-hidden="true">
                 <circle
                   cx="140"

@@ -71,11 +71,11 @@ export const LetterSection: React.FC<LetterSectionProps> = ({
   };
 
   return (
-    <section className="mx-auto max-w-3xl">
-      <div className="text-center mb-8">
+    <section className="mx-auto max-w-5xl">
+      <div className="text-center mb-5">
         <p className="text-xs uppercase tracking-[0.32em] text-kraft">{heading}</p>
         {subheading && (
-          <p className="mt-2 font-hand text-2xl text-brown/80">{subheading}</p>
+          <p className="mt-1.5 font-hand text-2xl text-brown/80">{subheading}</p>
         )}
       </div>
 
@@ -126,7 +126,7 @@ export const LetterSection: React.FC<LetterSectionProps> = ({
             animate={{ opacity: 1, y: 0, rotateX: 0 }}
             exit={{ opacity: 0, y: 12 }}
             transition={{ duration: 0.5, ease: 'easeOut' }}
-            className="paper-card relative rounded-sm p-6 sm:p-10"
+            className="paper-card relative rounded-sm bg-white p-5 sm:p-8"
           >
             {/* Top controls */}
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-kraft/25 pb-4">
@@ -185,8 +185,8 @@ export const LetterSection: React.FC<LetterSectionProps> = ({
                   value={letter.body}
                   onChange={(e) => onUpdate({ body: e.target.value, updatedAt: Date.now() })}
                   placeholder="Write your letter from the heart here... it saves automatically on this device."
-                  rows={10}
-                  className="w-full resize-y rounded-sm border border-kraft/25 bg-[#FFFDF8] p-5 font-hand text-2xl sm:text-[26px] leading-relaxed text-brown placeholder:text-brown/35 focus:border-gold focus:outline-none"
+                  rows={12}
+                  className="w-full resize-none rounded-sm border border-kraft/25 bg-white p-6 sm:p-8 text-center font-hand text-2xl sm:text-[29px] leading-[1.75] text-brown placeholder:text-brown/35 focus:border-gold focus:outline-none"
                 />
                 <p className="text-[11px] text-brown/50">
                   Auto-saved locally in your browser.
@@ -198,7 +198,7 @@ export const LetterSection: React.FC<LetterSectionProps> = ({
                   {letter.title || heading}
                 </h3>
                 {letter.body.trim() ? (
-                  <p className="mt-5 whitespace-pre-wrap font-hand text-2xl sm:text-[27px] leading-relaxed text-brown/90">
+                  <p className="mt-5 whitespace-pre-wrap text-center font-hand text-2xl sm:text-[29px] leading-[1.8] text-brown/90">
                     {letter.body}
                   </p>
                 ) : (

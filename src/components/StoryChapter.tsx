@@ -119,14 +119,14 @@ export const StoryChapter: React.FC<StoryChapterProps> = ({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.1 }}
       transition={{ duration: 0.85 }}
-      className="mx-auto max-w-5xl px-6 py-20 sm:py-28 border-t border-kraft/20"
+      className="mx-auto w-full max-w-7xl px-6 sm:px-10 py-24 sm:py-32 border-t border-kraft/20"
     >
       {/* Chapter Header */}
       <div className="mx-auto max-w-2xl text-center">
         <p className="text-[11px] uppercase tracking-[0.38em] text-kraft">
           Chapter 0{index + 1} · {chapter.title}
         </p>
-        <h2 className="mt-3 font-serif text-4xl sm:text-5xl font-semibold text-brown">
+        <h2 className="mt-3 font-serif text-4xl sm:text-5xl md:text-6xl font-semibold text-brown">
           {chapter.subtitle}
         </h2>
 
@@ -182,7 +182,7 @@ export const StoryChapter: React.FC<StoryChapterProps> = ({
         ) : (
           <>
             {heroPhoto && (
-              <div className="mx-auto max-w-3xl">
+              <div className="mx-auto max-w-4xl">
                 <StoryPhotoFrame
                   photo={heroPhoto}
                   featured

@@ -14,6 +14,7 @@ import {
 import {
   deleteMediaBlob,
   exportBackup,
+  getSongBlob,
   importBackup,
   loadScrapbookData,
   saveMediaBlob,
@@ -22,7 +23,6 @@ import {
 } from './db/storage';
 import { revokePhotoUrl, usePhotoUrl } from './hooks/usePhotoUrl';
 import { SurpriseOpening } from './components/SurpriseOpening';
-import { VinylMusicSection } from './components/VinylMusicSection';
 import { StoryChapter } from './components/StoryChapter';
 import { LetterSection } from './components/LetterSection';
 import { PhotoLightbox } from './components/PhotoLightbox';
@@ -61,6 +61,68 @@ export default function App() {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const importRef = useRef<HTMLInputElement>(null);
   const isFirstSave = useRef(true);
+
+  // Single persistent audio element shared across countdown and entire website
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
+  const [volume, setVolume] = useState(0.8);
+
+  useEffect(() => {
+    if (!data.song.hasAudio) {
+      setAudioUrl(null);
+      setIsPlaying(false);
+      return;
+    }
+    let cancelled = false;
+    let url: string | null = null;
+    getSongBlob()
+      .then((blob) => {
+        if (cancelled || !blob) return;
+        url = URL.createObjectURL(blob);
+        setAudioUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setAudioUrl(null);
+      });
+    return () => {
+      cancelled = true;
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [data.song.hasAudio, data.song.updatedAt]);
+
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el) return;
+    el.volume = isMuted ? 0 : volume;
+  }, [volume, isMuted, audioUrl]);
+
+  const startMusic = () => {
+    const el = audioRef.current;
+    if (!el || !audioUrl) return;
+    el.play()
+      .then(() => setIsPlaying(true))
+      .catch(() => setIsPlaying(false));
+  };
+
+  const togglePlay = () => {
+    const el = audioRef.current;
+    if (!el || !audioUrl) return;
+    if (isPlaying) {
+      el.pause();
+      setIsPlaying(false);
+    } else {
+      el.play()
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
+    }
+  };
+
+  const handleChangeVolume = (v: number) => {
+    setVolume(v);
+    if (v > 0 && isMuted) setIsMuted(false);
+  };
 
   const pushToast = (message: string, type: ToastType = 'info') => {
     const id = crypto.randomUUID();
@@ -294,32 +356,47 @@ export default function App() {
     });
   };
 
-  if (!opened) {
-    return (
-      <SurpriseOpening
-        introPhotos={data.introPhotos ?? []}
-        onUploadIntroPhotos={handleUploadIntroPhotos}
-        onDeleteIntroPhoto={handleDeleteIntroPhoto}
-        onReorderIntroPhoto={handleReorderIntroPhoto}
-        onOpen={() => setOpened(true)}
-      />
-    );
-  }
+  const persistentAudio = audioUrl ? (
+    <audio
+      ref={audioRef}
+      src={audioUrl}
+      loop
+      onEnded={() => setIsPlaying(false)}
+      onError={() => {
+        setIsPlaying(false);
+        pushToast('Could not play audio file.', 'error');
+      }}
+    />
+  ) : null;
 
   return (
-    <div className="paper-texture relative min-h-screen w-full text-brown">
-      <FloatingHearts />
-      <div className="film-grain" aria-hidden="true" />
+    <>
+      {persistentAudio}
+      {!opened ? (
+        <SurpriseOpening
+          introPhotos={data.introPhotos ?? []}
+          hasSong={Boolean(audioUrl)}
+          onUploadSong={handleUploadSong}
+          onStartMusic={startMusic}
+          onUploadIntroPhotos={handleUploadIntroPhotos}
+          onDeleteIntroPhoto={handleDeleteIntroPhoto}
+          onReorderIntroPhoto={handleReorderIntroPhoto}
+          onOpen={() => setOpened(true)}
+        />
+      ) : (
+        <div className="paper-texture relative min-h-screen w-full text-brown">
+          <FloatingHearts />
+          <div className="film-grain" aria-hidden="true" />
 
-      {/* Minimal Hero Title */}
-      <header className="relative overflow-hidden px-6 pt-24 pb-10 text-center">
-        <FloralCorner className="absolute left-0 top-0 h-32 w-32 sm:h-44 sm:w-44 opacity-60" />
-        <FloralCorner className="absolute right-0 top-0 h-32 w-32 sm:h-44 sm:w-44 -scale-x-100 opacity-60" />
+      {/* Main Hero Title */}
+      <header className="relative overflow-hidden px-6 pt-28 pb-16 sm:pt-36 sm:pb-20 text-center">
+        <FloralCorner className="absolute left-0 top-0 h-36 w-36 sm:h-52 sm:w-52 opacity-60" />
+        <FloralCorner className="absolute right-0 top-0 h-36 w-36 sm:h-52 sm:w-52 -scale-x-100 opacity-60" />
         <motion.p
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7 }}
-          className="text-[11px] uppercase tracking-[0.4em] text-kraft"
+          className="text-xs uppercase tracking-[0.42em] text-kraft"
         >
           Our Little Story
         </motion.p>
@@ -327,27 +404,20 @@ export default function App() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.15, duration: 0.85 }}
-          className="mt-4 font-serif text-4xl sm:text-6xl md:text-7xl font-semibold text-brown"
+          className="mt-5 font-serif text-[clamp(2.8rem,6.5vw,5.5rem)] font-semibold leading-tight text-brown"
         >
           Forever, in Little Moments
         </motion.h1>
-        <OrnamentalDivider className="mt-5" />
+        <OrnamentalDivider className="mt-6" />
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.35, duration: 0.8 }}
-          className="mt-4 font-hand text-2xl sm:text-3xl text-rose"
+          className="mt-5 font-hand text-3xl sm:text-4xl text-rose"
         >
           Three months. Countless memories.
         </motion.p>
       </header>
-
-      {/* Vinyl Record Music Section */}
-      <VinylMusicSection
-        song={data.song}
-        onUploadSong={handleUploadSong}
-        onUpdateSongMeta={handleUpdateSongMeta}
-      />
 
       {/* Three Monthly Chapters */}
       <main>
@@ -368,7 +438,7 @@ export default function App() {
         ))}
 
         {/* Personal Letter */}
-        <section className="px-6 py-20 sm:py-28 border-t border-kraft/20">
+        <section className="px-6 py-12 sm:py-16 border-t border-kraft/20">
           <LetterSection
             letter={data.personalLetter}
             allPhotos={orderedPhotos}
@@ -385,7 +455,7 @@ export default function App() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.9 }}
-          className="mx-auto max-w-4xl px-6 py-24 sm:py-32 border-t border-kraft/20 text-center"
+          className="mx-auto max-w-5xl px-6 py-14 sm:py-20 border-t border-kraft/20 text-center"
         >
           <p className="text-[11px] uppercase tracking-[0.4em] text-kraft">The Beginning</p>
           <h2 className="mt-3 font-serif text-4xl sm:text-6xl font-semibold text-brown">
@@ -410,11 +480,30 @@ export default function App() {
 
           <textarea
             value={data.finalLetter.body}
-            onChange={(e) => handleUpdateFinalLetter({ body: e.target.value, updatedAt: Date.now() })}
+            onChange={(e) => {
+              e.target.style.height = 'auto';
+              e.target.style.height = `${e.target.scrollHeight}px`;
+              handleUpdateFinalLetter({ body: e.target.value, updatedAt: Date.now() });
+            }}
+            ref={(el) => {
+              if (el) {
+                el.style.height = 'auto';
+                el.style.height = `${el.scrollHeight}px`;
+              }
+            }}
             placeholder="Write your final closing message here..."
             rows={4}
-            className="mx-auto mt-12 block w-full max-w-xl resize-none rounded-sm border border-kraft/25 bg-[#FDFBF7]/70 p-5 text-center font-hand text-2xl leading-relaxed text-brown placeholder:text-brown/35 focus:border-gold focus:outline-none"
+            className="mx-auto mt-10 block w-full max-w-4xl resize-none overflow-hidden rounded-sm border border-rose/30 bg-white p-8 sm:p-12 text-center font-hand text-2xl sm:text-[30px] leading-[1.8] text-burgundy shadow-paper placeholder:text-burgundy/35 focus:border-rose focus:outline-none"
           />
+
+          <div className="mt-8 space-y-2 text-center">
+            <p className="font-hand text-3xl sm:text-5xl font-semibold text-burgundy">
+              Happy New Year Babbyyyyy!!
+            </p>
+            <p className="font-hand text-3xl sm:text-4xl text-rose">
+              I Love You Sooo Muchhhh!! &lt;3
+            </p>
+          </div>
         </motion.section>
       </main>
 
@@ -470,6 +559,8 @@ export default function App() {
         toasts={toasts}
         onDismiss={(id) => setToasts((prev) => prev.filter((t) => t.id !== id))}
       />
-    </div>
+        </div>
+      )}
+    </>
   );
 }
