@@ -478,23 +478,13 @@ export default function App() {
             </div>
           )}
 
-          <textarea
-            value={data.finalLetter.body}
-            onChange={(e) => {
-              e.target.style.height = 'auto';
-              e.target.style.height = `${e.target.scrollHeight}px`;
-              handleUpdateFinalLetter({ body: e.target.value, updatedAt: Date.now() });
-            }}
-            ref={(el) => {
-              if (el) {
-                el.style.height = 'auto';
-                el.style.height = `${el.scrollHeight}px`;
-              }
-            }}
-            placeholder="Write your final closing message here..."
-            rows={4}
-            className="mx-auto mt-10 block w-full max-w-4xl resize-none overflow-hidden rounded-sm border border-rose/30 bg-white p-8 sm:p-12 text-center font-hand text-2xl sm:text-[30px] leading-[1.8] text-burgundy shadow-paper placeholder:text-burgundy/35 focus:border-rose focus:outline-none"
-          />
+          {data.finalLetter.body.trim() && (
+            <div className="mx-auto mt-10 w-full max-w-4xl rounded-sm border border-rose/30 bg-white p-8 sm:p-12 text-center shadow-paper">
+              <p className="whitespace-pre-wrap font-hand text-2xl sm:text-[30px] leading-[1.8] text-burgundy">
+                {data.finalLetter.body}
+              </p>
+            </div>
+          )}
 
           <div className="mt-8 space-y-2 text-center">
             <p className="font-hand text-3xl sm:text-5xl font-semibold text-burgundy">
@@ -513,37 +503,14 @@ export default function App() {
           <button
             type="button"
             onClick={() => setOpened(false)}
-            className="inline-flex items-center gap-1.5 rounded-full border border-kraft/40 px-4 py-1.5 text-xs text-brown/75 hover:border-brown hover:text-brown"
+            className="inline-flex items-center gap-1.5 rounded-full border border-kraft/40 px-5 py-2 text-xs text-brown/75 hover:border-brown hover:text-brown"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Replay Opening</span>
           </button>
-          <button
-            type="button"
-            onClick={handleExport}
-            className="inline-flex items-center gap-1.5 rounded-full border border-kraft/40 px-4 py-1.5 text-xs text-brown/75 hover:border-brown hover:text-brown"
-          >
-            <Download className="h-3.5 w-3.5" />
-            <span>Export Backup</span>
-          </button>
-          <input
-            ref={importRef}
-            type="file"
-            accept="application/json"
-            className="hidden"
-            onChange={(e) => handleRestore(e.target.files?.[0] ?? null)}
-          />
-          <button
-            type="button"
-            onClick={() => importRef.current?.click()}
-            className="inline-flex items-center gap-1.5 rounded-full border border-kraft/40 px-4 py-1.5 text-xs text-brown/75 hover:border-brown hover:text-brown"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            <span>Restore Backup</span>
-          </button>
         </div>
-        <p className="mt-4 text-[11px] text-brown/45">
-          Saved privately in your browser (local-first; not encrypted or password-protected).
+        <p className="mt-4 text-[11px] uppercase tracking-[0.25em] text-brown/45">
+          Memory Lane · Forever, in Little Moments
         </p>
       </footer>
 

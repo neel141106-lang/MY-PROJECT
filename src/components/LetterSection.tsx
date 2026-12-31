@@ -54,7 +54,7 @@ export const LetterSection: React.FC<LetterSectionProps> = ({
   showFavouriteCollage = false,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [mode, setMode] = useState<'read' | 'edit'>('edit');
+  const [mode] = useState<'read' | 'edit'>('read');
   const [showPicker, setShowPicker] = useState(false);
 
   const attachedPhotos = allPhotos.filter((p) => letter.attachmentIds.includes(p.id));
@@ -128,48 +128,15 @@ export const LetterSection: React.FC<LetterSectionProps> = ({
             transition={{ duration: 0.5, ease: 'easeOut' }}
             className="paper-card relative rounded-sm bg-white p-5 sm:p-8"
           >
-            {/* Top controls */}
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-kraft/25 pb-4">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setMode('read')}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs transition ${
-                    mode === 'read' ? 'bg-brown text-cream' : 'bg-beige text-brown/80 hover:bg-kraft/30'
-                  }`}
-                >
-                  <BookOpen className="h-3.5 w-3.5" />
-                  <span>Read</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMode('edit')}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs transition ${
-                    mode === 'edit' ? 'bg-brown text-cream' : 'bg-beige text-brown/80 hover:bg-kraft/30'
-                  }`}
-                >
-                  <Edit3 className="h-3.5 w-3.5" />
-                  <span>Edit</span>
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowPicker((v) => !v)}
-                  className="inline-flex items-center gap-1 rounded-full border border-kraft/40 px-3 py-1.5 text-xs text-brown/80 hover:bg-beige"
-                >
-                  <Paperclip className="h-3.5 w-3.5" />
-                  <span>Attach Photos</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setIsOpen(false)}
-                  className="text-xs uppercase tracking-widest text-kraft hover:text-brown"
-                >
-                  Seal Envelope
-                </button>
-              </div>
+            {/* Top control: Seal Envelope */}
+            <div className="mb-5 flex items-center justify-end border-b border-kraft/20 pb-3">
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="text-xs uppercase tracking-widest text-kraft hover:text-brown"
+              >
+                Seal Envelope
+              </button>
             </div>
 
             {mode === 'edit' ? (

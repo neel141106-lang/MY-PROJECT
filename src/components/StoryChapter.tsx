@@ -64,35 +64,19 @@ const StoryPhotoFrame: React.FC<{
             Loading...
           </div>
         )}
-
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onDelete();
-          }}
-          className="absolute right-2.5 top-2.5 rounded-full bg-brown/60 p-1.5 text-cream opacity-0 backdrop-blur-sm transition group-hover:opacity-100 hover:bg-rose"
-          aria-label="Remove photo"
-        >
-          <Trash2 className="h-3.5 w-3.5" />
-        </button>
       </div>
 
       <figcaption className="mt-3 flex flex-col items-center gap-1 px-1 text-center">
-        <input
-          type="text"
-          value={photo.caption}
-          onChange={(e) => onUpdate({ caption: e.target.value })}
-          placeholder="Add a caption..."
-          className="w-full bg-transparent text-center font-hand text-2xl text-brown placeholder:text-brown/35 focus:outline-none"
-        />
-        <input
-          type="text"
-          value={photo.date}
-          onChange={(e) => onUpdate({ date: e.target.value })}
-          placeholder="Date (optional)"
-          className="w-32 bg-transparent text-center text-[10px] uppercase tracking-[0.22em] text-kraft placeholder:text-kraft/40 focus:outline-none"
-        />
+        {photo.caption && (
+          <p className="w-full text-center font-hand text-2xl text-brown">
+            {photo.caption}
+          </p>
+        )}
+        {photo.date && (
+          <p className="w-full text-center text-[10px] uppercase tracking-[0.22em] text-kraft">
+            {photo.date}
+          </p>
+        )}
       </figcaption>
     </motion.figure>
   );
@@ -130,55 +114,22 @@ export const StoryChapter: React.FC<StoryChapterProps> = ({
           {chapter.subtitle}
         </h2>
 
-        <textarea
-          value={chapter.description}
-          onChange={(e) => onUpdateChapter(chapter.key, { description: e.target.value })}
-          placeholder={`Write a line or two about ${chapter.title.toLowerCase()}...`}
-          rows={2}
-          className="mt-5 w-full resize-none bg-transparent text-center font-body text-base sm:text-lg italic leading-relaxed text-brown/80 placeholder:text-brown/35 focus:outline-none"
-        />
-
-        <div className="mt-4">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*"
-            multiple
-            className="hidden"
-            onChange={(e) => {
-              if (e.target.files && e.target.files.length > 0) {
-                onUploadPhotos(chapter.key, e.target.files);
-                e.target.value = '';
-              }
-            }}
-          />
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-2 rounded-full border border-kraft/45 bg-cream/80 px-5 py-2 text-xs uppercase tracking-[0.2em] text-brown/85 transition hover:border-brown hover:bg-brown hover:text-cream"
-          >
-            <Upload className="h-3.5 w-3.5" />
-            <span>Add Photos</span>
-          </button>
-        </div>
+        {chapter.description && (
+          <p className="mt-5 text-center font-body text-base sm:text-lg italic leading-relaxed text-brown/80">
+            {chapter.description}
+          </p>
+        )}
       </div>
 
       {/* Editorial Photo Layout */}
       <div className="mt-14 space-y-12">
         {photos.length === 0 ? (
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            className="mx-auto flex max-w-xl flex-col items-center justify-center rounded-sm border border-dashed border-kraft/50 bg-[#FDFBF7]/60 px-8 py-16 text-center transition hover:border-rose/70 hover:bg-[#FDFBF7]"
-          >
-            <ImagePlus className="h-8 w-8 text-kraft/70" />
-            <p className="mt-4 font-hand text-3xl text-brown/75">
-              Add your {chapter.title.toLowerCase()} photos
+          <div className="mx-auto flex max-w-xl flex-col items-center justify-center rounded-sm border border-dashed border-kraft/40 bg-[#FDFBF7]/60 px-8 py-14 text-center">
+            <ImagePlus className="h-7 w-7 text-kraft/60" />
+            <p className="mt-3 font-hand text-2xl text-brown/70">
+              {chapter.title}
             </p>
-            <p className="mt-1 text-xs text-brown/50">
-              Select one or more photographs from your laptop
-            </p>
-          </button>
+          </div>
         ) : (
           <>
             {heroPhoto && (

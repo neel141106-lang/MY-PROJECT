@@ -228,16 +228,7 @@ export const SurpriseOpening: React.FC<SurpriseOpeningProps> = ({
       <div className="film-grain-intro" aria-hidden="true" />
 
       {/* Top Controls */}
-      <div className="fixed left-5 right-5 top-5 z-40 flex items-center justify-between">
-        <button
-          type="button"
-          onClick={() => setShowPhotoDrawer((v) => !v)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-black/40 px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-gold backdrop-blur-sm transition hover:border-gold hover:bg-gold hover:text-[#1B0F0B]"
-        >
-          <ImagePlus className="h-3.5 w-3.5" />
-          <span>Intro Photos ({introPhotos.length})</span>
-        </button>
-
+      <div className="fixed right-5 top-5 z-40 flex items-center justify-end">
         <button
           type="button"
           onClick={handleSkip}
