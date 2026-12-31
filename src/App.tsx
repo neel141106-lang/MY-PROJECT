@@ -29,6 +29,7 @@ import { PhotoLightbox } from './components/PhotoLightbox';
 import { ToastContainer, ToastItem, ToastType } from './components/Toast';
 import { FloralCorner, OrnamentalDivider } from './components/Decorations';
 import { FloatingHearts } from './components/FloatingHearts';
+import { STATIC_MEMORIES, STATIC_SONG_URL } from './data/staticMemories';
 
 const CollageThumb: React.FC<{ photo: PhotoItem; onClick: () => void; index: number }> = ({
   photo,
@@ -54,8 +55,8 @@ const CollageThumb: React.FC<{ photo: PhotoItem; onClick: () => void; index: num
 };
 
 export default function App() {
-  const [data, setData] = useState<ScrapbookData>(INITIAL_SCRAPBOOK_DATA);
-  const [loaded, setLoaded] = useState(false);
+  const [data, setData] = useState<ScrapbookData>(STATIC_MEMORIES);
+  const [loaded, setLoaded] = useState(true);
   const [opened, setOpened] = useState(false);
   const [lightboxPhotoId, setLightboxPhotoId] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -64,12 +65,16 @@ export default function App() {
 
   // Single persistent audio element shared across countdown and entire website
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  const [audioUrl, setAudioUrl] = useState<string | null>(STATIC_SONG_URL);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [volume, setVolume] = useState(0.8);
 
   useEffect(() => {
+    if (STATIC_SONG_URL) {
+      setAudioUrl(STATIC_SONG_URL);
+      return;
+    }
     if (!data.song.hasAudio) {
       setAudioUrl(null);
       setIsPlaying(false);
@@ -135,7 +140,9 @@ export default function App() {
   useEffect(() => {
     loadScrapbookData()
       .then((saved) => {
-        setData(saved);
+        if (saved.photos.length > 0 || (saved.introPhotos?.length ?? 0) > 0) {
+          setData(saved);
+        }
         setLoaded(true);
       })
       .catch(() => setLoaded(true));

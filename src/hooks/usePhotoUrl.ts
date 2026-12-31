@@ -4,14 +4,21 @@ import { getMediaBlob } from '../db/storage';
 const urlCache = new Map<string, string>();
 
 export function usePhotoUrl(blobKey: string | undefined): string | null {
+  const isStatic = Boolean(blobKey && blobKey.startsWith('/'));
   const [url, setUrl] = useState<string | null>(() => {
     if (!blobKey) return null;
+    if (isStatic) return blobKey;
     return urlCache.get(blobKey) ?? null;
   });
 
   useEffect(() => {
     if (!blobKey) {
       setUrl(null);
+      return;
+    }
+
+    if (blobKey.startsWith('/')) {
+      setUrl(blobKey);
       return;
     }
 

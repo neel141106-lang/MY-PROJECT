@@ -23,6 +23,8 @@ Thumbs.db
 
 # Private local media & backups
 *backup*.json
+memory-lane-export.json
+migrate-export.cjs
 *.mp3
 *.wav
 *.m4a
